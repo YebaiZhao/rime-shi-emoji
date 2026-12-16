@@ -49,11 +49,6 @@ function M.suffix(groups, transform)
   for _, group in ipairs(selected) do
     if group.negated then parts[#parts + 1] = transform("🙅", group.phrase) end
     parts[#parts + 1] = transform(group.suffix or group.emoji[1], group.phrase)
-    if #selected == 1 and not group.negated and not group.suffix
-        and group.level ~= 3 and group.emoji[2] then
-      local second = transform(group.emoji[2], group.phrase)
-      if second ~= parts[#parts] then parts[#parts + 1] = second end
-    end
   end
   return table.concat(parts, " ")
 end

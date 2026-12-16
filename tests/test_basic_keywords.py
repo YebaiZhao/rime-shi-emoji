@@ -64,11 +64,7 @@ class BasicKeywordTests(unittest.TestCase):
             query = json.dumps(case['query'], ensure_ascii=False)
             body.append('do local suffix=norm(filter.suffix(' + query + ',CONFIG) or "")')
             first = json.dumps(normalize(case['expected'][0]), ensure_ascii=False)
-            body.append('assert(suffix:sub(1,#' + first + ')==' + first + ', ' + query + '..suffix)')
-            for emoji in case['expected']:
-                target = json.dumps(normalize(emoji), ensure_ascii=False)
-                body.append('assert(suffix:find(' + target + ',1,true), ' + query + '..suffix)')
-            body.append('end')
+            body.append('assert(suffix==' + first + ', ' + query + '..suffix) end')
         lua_filter.LuaFilterTests().execute('\n'.join(body))
 
     @unittest.skipUnless(lua_filter.LUA_LIBRARY, 'Needs actual Lua')
@@ -78,8 +74,9 @@ class BasicKeywordTests(unittest.TestCase):
         for query, target in REASONABLE + [('碰杯','🍻'), ('电池','🪫'), ('警车','🚔'),
                                           ('头骨','☠️'), ('丝带','🎗️'), ('满月','🌝')]:
             text, emoji = json.dumps(query, ensure_ascii=False), json.dumps(normalize(target), ensure_ascii=False)
-            body.append('assert(norm(reference_suffix(' + text + ',CONFIG) or ""):find('
-                        + emoji + ',1,true), ' + text + ')')
+            body.append('do local rows=matcher.search(reference_index,' + text + ',100); local found=false; '
+                        'for _,r in ipairs(rows) do if norm(variants.apply(r.emoji,' + text + ',CONFIG))==' + emoji + ' then found=true end end; '
+                        'assert(found,' + text + ') end')
         body.append("assert(reference_suffix('向上箭头',CONFIG)=='⬆️')")
         body.append("assert(reference_suffix('音符',CONFIG)=='🎵')")
         lua_filter.LuaFilterTests().execute_reference('\n'.join(body))

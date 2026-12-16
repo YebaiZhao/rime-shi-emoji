@@ -132,8 +132,6 @@ def check_term(term, tier, suffix, groups, rules, overlay, excluded, totals, rea
             assert sequence == fixed, (term, tier, sequence, fixed)
             whole = display_targets
             expected = [whole[0]]
-            if not sequence and len(whole) > 1 and whole[1] != whole[0]:
-                expected.append(whole[1])
             assert suffix.split() == expected, (term, tier, expected, suffix)
             totals["eligible_exact_targets"] += len(eligible)
             totals["exact_targets_beyond_display"] += len(eligible) - len(expected)

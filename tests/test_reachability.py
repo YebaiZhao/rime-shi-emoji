@@ -37,11 +37,10 @@ class CommonEntryTests(unittest.TestCase):
         for row in cases:
             if row['runtime_action'] != 'add':
                 continue
-            for target in row['targets']:
-                for tier, suffix in actual[row['term']].items():
-                    self.assertTrue(contains(suffix, target), (row['term'], tier, target, suffix))
-        self.assertTrue(contains(actual['红圈']['general'], '🔴'))
-        self.assertTrue(contains(actual['滑雪板']['general'], '🏂'))
+            for tier, suffix in actual[row['term']].items():
+                self.assertEqual(suffix.replace('️',''), row['targets'][0].replace('️',''), (row['term'],tier))
+        self.assertEqual(actual['红圈']['general'], '⭕')
+        self.assertEqual(actual['滑雪板']['general'], '🎿')
         # "灰心" retains its pre-existing divergent association, not promoted
         # to a literal match just to make a color-heart entry look covered.
         self.assertFalse(contains(lua_suffixes(['灰心'], Path('rime/lua'))['灰心']['strict'], '🩶'))

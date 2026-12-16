@@ -31,6 +31,19 @@ class TierExportTests(unittest.TestCase):
 
         self.assertEqual(set(terminals(0, "")), expected)
 
+    def test_preferred_outputs_and_all_symbol_competitors(self):
+        from shi_emoji.tier_export import PRIMARY
+        rules = compile_rules("data")
+        for term, winner in PRIMARY.items():
+            self.assertEqual(rules[term][0][0], winner, term)
+        rows = [json.loads(line) for line in Path("data/relation_reviews.jsonl").read_text().splitlines()]
+        symbols = {row["target"] for row in rows if row["target_spec"]["kind"] == "text_symbol"}
+        for term, entries in rules.items():
+            for tier in (1, 2, 3):
+                targets = [e[0] for e in entries if e[1] <= tier]
+                if set(targets) - symbols:
+                    self.assertNotIn(targets[0], symbols, term)
+
     def test_core_relations_and_generated_artifact(self):
         rows = [json.loads(line) for line in Path("data/relation_reviews.jsonl").read_text().splitlines()]
         decisions = {review["id"]: review["decision"]

@@ -9,6 +9,14 @@ from .export import lua_value
 LEVEL = {"strict": 1, "general": 2, "divergent": 3}
 
 
+# Preferred among already approved relations, never a new grant of scope.
+PRIMARY = {
+    "虾仁": "🍤", "蝦仁": "🍤",
+    "冷汗": "😰", "失望": "😞", "痛苦": "😣", "感冒": "🤧",
+    "仙女": "🧚‍♀️", "摄像机": "📹", "攝像機": "📹",
+    "牛逼": "🐂🍺", "牛批": "🐂🍺", "牛啤": "🐂🍺", "牛掰": "🐂🍺",
+}
+
 SENTENCE_SCOPE = {
     "whole_token": "token",
     "whole_candidate_only": False,
@@ -58,7 +66,10 @@ def compile_rules(directory, include_common=True, *, content_gate="normal"):
         order = orders.get(phrase, [])
         entry = [target, LEVEL[row["min_tier"]], scopes[row["id"]] if scope == "C" else scope == "W",
                  row["target_spec"]["kind"] == "fixed_sequence"]
-        rank = (entry[1], order.index(target) if target in order else len(order), target)
+        # Rank offline; Lua skips ineligible tiers/scopes before taking the winner.
+        preferred = PRIMARY.get(phrase) == target
+        rank = (row["target_spec"]["kind"] == "text_symbol", not preferred,
+                entry[1], order.index(target) if target in order else len(order), target)
         key = target.replace("\ufe0f", "")
         if key not in by_phrase[phrase] or rank < by_phrase[phrase][key][0]:
             by_phrase[phrase][key] = (rank, entry)

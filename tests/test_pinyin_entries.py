@@ -59,13 +59,18 @@ class PinyinEntryTests(unittest.TestCase):
     @unittest.skipUnless(LUA_LIBRARY, 'Actual Lua required')
     def test_all_selected_names_emit_in_general_and_divergent(self):
         rows = json.loads((DIRECTORY/'selected_queries.json').read_text())['entries']
+        alternatives = {'头晕眼花': ('🥴','叉眼脸'), '圣诞老人': ('🎅','圣诞装扮的人'),
+                        '冒冷汗': ('😓','出冷汗'), '禁止标志': ('🚫','禁字标志')}
+        terms = [r['term'] for r in rows] + [term for _,term in alternatives.values()]
         for adult in (False, True):
-            actual = lua_suffixes([r['term'] for r in rows], Path('rime/lua'),
+            actual = lua_suffixes(terms, Path('rime/lua'),
                                   {'skin':'default','gender':'neutral','adult':adult})
             for row in rows:
-                for target in row['targets']:
-                    for tier in ('general','divergent'):
-                        self.assertTrue(contains(actual[row['term']][tier], target), (row, tier))
+                term = row['term']
+                for tier in ('general','divergent'):
+                    target, alternate = alternatives.get(term, (row['targets'][0], term))
+                    self.assertEqual(actual[term][tier].replace('️',''), target.replace('️',''), term)
+                    self.assertTrue(contains(actual[alternate][tier], row['targets'][0]), (row,tier))
 
     @unittest.skipUnless(LUA_LIBRARY, 'Actual Lua required')
     def test_exact_full_pinyin_only_and_switch_boundaries(self):

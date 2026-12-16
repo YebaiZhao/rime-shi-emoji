@@ -53,8 +53,11 @@ class EntryRepairLuaTests(unittest.TestCase):
         entries = json.loads(Path('data/strict_entry_reviews.json').read_text())['entries']
         cases = [(term, row['target']) for row in entries
                  for term in [row['term'], *row.get('traditional', [])]]
-        actual = lua_suffixes(sorted({term for term, _ in cases}), Path('rime/lua'))
+        primary = {}
         for term, target in cases:
+            primary.setdefault(term, target)
+        actual = lua_suffixes(sorted(primary), Path('rime/lua'))
+        for term, target in primary.items():
             for tier in ('strict', 'general'):
                 self.assertTrue(contains(actual[term][tier], target), (term, target, tier, actual[term]))
 
@@ -65,10 +68,9 @@ class EntryRepairLuaTests(unittest.TestCase):
             actual = lua_suffixes([r['term'] for r in rows], Path('rime/lua'),
                                   {'skin':'default', 'gender':'neutral', 'adult':adult})
             for row in rows:
-                for target in row['targets']:
-                    for tier in ('general', 'divergent'):
-                        self.assertTrue(contains(actual[row['term']][tier], target),
-                                        (adult, row['term'], target, tier, actual[row['term']][tier]))
+                for tier in ('general', 'divergent'):
+                    self.assertEqual(normalize(actual[row['term']][tier]), normalize(row['targets'][0]),
+                                     (adult, row['term'], tier))
 
     def test_whole_candidate_overlay_does_not_change_sentence_matching(self):
         terms = list(compile_entry_rules('data'))
@@ -100,12 +102,10 @@ class EntryRepairLuaTests(unittest.TestCase):
                 self.assertTrue(contains(actual['老人']['general'], generic))
 
     def test_ranking_and_reasonable_polysemy(self):
-        terms = ['亲亲','亲吻','脸红','微笑','害羞的笑脸','禁止标志','缆车','骆驼','恐龙','红圈','滑雪板']
-        actual = lua_suffixes(terms, Path('rime/lua'))
-        for term, expected in {'亲亲':'😗 😘','亲吻':'😗 💏','脸红':'😳 ☺️',
-                               '微笑':'🙂 ☺️','害羞的笑脸':'😊'}.items():
-            self.assertEqual(actual[term]['general'], expected)
-        for term, targets in {'禁止标志':['🚫','🈲'], '缆车':['🚠','🚡'], '骆驼':['🐪','🐫'],
-                               '恐龙':['🦕','🦖'], '红圈':['⭕','🔴'], '滑雪板':['🎿','🏂']}.items():
-            for target in targets:
-                self.assertTrue(contains(actual[term]['general'], target), (term, target, actual[term]))
+        expected = {'亲亲':'😗','亲吻':'😗','脸红':'😳','微笑':'🙂','害羞的笑脸':'😊',
+                    '禁止标志':'🚫','禁字标志':'🈲','缆车':'🚠','空中缆车':'🚡',
+                    '骆驼':'🐪','双峰骆驼':'🐫','恐龙':'🦕','霸王龙':'🦖',
+                    '红圈':'⭕','实心红圆':'🔴','滑雪板':'🎿','单板滑雪':'🏂'}
+        actual = lua_suffixes(list(expected), Path('rime/lua'))
+        for term, target in expected.items():
+            self.assertEqual(actual[term]['general'], target, term)
