@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0
+
+- 一个意思只给一个结果：「虾」🦐、「虾仁」🍤。多意向句子仍可组合，发散档保留「牛逼」🐂🍺 等固定组合。Emoji 与普通文字符号同时命中时优先 Emoji。
+- 补充「空中缆车」🚡、「海上日出」🌅 等独立入口。严格和一般档均保留 1,906 枚基础 Emoji 的整词入口。
+- 选单只保留诗Emoji总开关。联想强度改用 `shi_emoji/tier`（默认 `general`），上屏方式改用 `shi_emoji/emoji_only`（默认 `false`）。
+- 升级：替换 `lua/shi_emoji`，按包内 INSTALL.md 移除旧档位、输出菜单及对应保存项，再重新部署。已启用 `shi_emoji/zero_key: true` 的用户请保留该项：默认 `0` 提交原文＋空格＋Emoji，`⌥+0` 仅提交 Emoji。
+
 ## v0.1.0
 
 - 发散档默认包含重口联想，统一显示并使用普通上屏键；移除专用 Ctrl+Option+Return。仍可用 `shi_emoji/adult: false` 关闭。

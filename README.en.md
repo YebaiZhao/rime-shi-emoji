@@ -4,38 +4,40 @@
 
 Shi Emoji is a local Rime plugin. It shows emoji beside the highlighted Chinese candidate without changing candidate order. It supports Simplified and Traditional Chinese and runs without a network connection or a model.
 
-[Download v0.1.0](https://github.com/YebaiZhao/rime-shi-emoji/releases/tag/v0.1.0) · [Installation](INSTALL.md) · [中文](README.md)
+[Download v0.2.0](https://github.com/YebaiZhao/rime-shi-emoji/releases/tag/v0.2.0) · [Installation](INSTALL.md) · [中文](README.md)
 
 ## Why try it?
 
-- **Use everyday Chinese, not emoji names.** 收到 can suggest 👌; 虾仁 can suggest 🦐 🍤.
+- **Use everyday Chinese, not emoji names.** 收到 can suggest 👌; 虾仁 can suggest 🍤.
 - **Move the highlight to see a different suggestion.** When you move from 吓人 to 虾仁, the emoji beside the highlighted candidate changes.
 - **Choose how creative it gets.** Strict favors direct matches, General adds natural associations, and Creative adds more playful ones.
 - **Choose what to commit.** Space keeps its normal behavior. Use Option+Return to include emoji, or enable the optional `0` and Option+0 shortcuts to switch quickly between text plus emoji and emoji only.
 
+Each concept gets one suggestion. Distinct concepts can combine (去海边吃虾仁 🏖️ 🍤). Curated wordplay stays intact.
+
 ## Install and try it
 
-**v0.1.0** was tested primarily on macOS Squirrel with Wanxiang Pinyin. See the [manual integration guide](docs/manual-integration.md) for Luna Pinyin. Other frontends need librime-lua and may handle shortcuts differently.
+**v0.2.0** was tested primarily on macOS Squirrel with Wanxiang Pinyin. See the [manual integration guide](docs/manual-integration.md) for Luna Pinyin. Other frontends need librime-lua and may handle shortcuts differently.
 
-1. Download [`rime-shi-emoji-runtime.zip`](https://github.com/YebaiZhao/rime-shi-emoji/releases/download/v0.1.0/rime-shi-emoji-runtime.zip). Extract it and copy `lua/shi_emoji` into the `lua` folder in your Rime user directory. No source checkout or Python installation is needed.
+1. Download [`rime-shi-emoji-runtime.zip`](https://github.com/YebaiZhao/rime-shi-emoji/releases/download/v0.2.0/rime-shi-emoji-runtime.zip). Extract it and copy `lua/shi_emoji` into the `lua` folder in your Rime user directory. No source checkout or Python installation is needed.
 2. Merge the two YAML examples into your schema's `*.custom.yaml` and `default.custom.yaml` as shown in [INSTALL.md](INSTALL.md). Keep your existing settings.
-3. Redeploy. In Chinese mode, open the menu with **Ctrl + grave**, turn on **诗Emoji开**, and select **诗Emoji一般** (General).
-4. Type `xiaren`, highlight 虾仁, and press **Option+Return** once 🦐 🍤 appears. Space still commits plain text.
+3. Redeploy. In Chinese mode, open the menu with **Ctrl + grave**, turn on **诗Emoji开**.
+4. Type `xiaren`, highlight 虾仁, and press **Option+Return** once 🍤 appears. Space still commits plain text.
 
 ## Commit with 0 and change settings
 
-The plugin leaves `0` alone by default. Follow the [0-key setup](docs/experimental-zero-key.md) to enable it and add the output-mode switch, then redeploy. Do not enable the numbered candidate slot at the same time.
+The plugin leaves `0` alone by default. Follow the [0-key setup](docs/experimental-zero-key.md) to enable it, then redeploy. Do not enable the numbered candidate slot at the same time.
 
 When the highlighted candidate shows `〔0→…〕`, use the main keyboard `0`:
 
 | Current output mode | `0` | Option+0 |
 |---|---|---|
-| 原文＋Emoji (text + emoji, default) | 虾仁 🦐 🍤 | 🦐 🍤 |
-| 仅Emoji (emoji only) | 🦐 🍤 | 虾仁 🦐 🍤 |
+| 原文＋Emoji (text + emoji, default) | 虾仁 🍤 | 🍤 |
+| 仅Emoji (emoji only) | 🍤 | 虾仁 🍤 |
 
 Without the `0→` hint, your schema handles `0` as usual. With these shortcuts enabled, Option+Return is an alias for Option+0.
 
-In the **Ctrl + grave** menu, expand settings if folded. Select **诗Emoji一般 / 诗Emoji严格 / 诗Emoji发散** for General, Strict, or Creative. Selecting the on/off or output-mode row toggles its current value.
+The **Ctrl + grave** menu only toggles Shi Emoji. Set `shi_emoji/tier` to `strict`, `general` (default), or `divergent`. Set `shi_emoji/emoji_only` to `true` to swap the two shortcuts. Redeploy after editing.
 
 Skin tone, gender, and edgy associations are set in your [schema configuration](docs/preferences.md). Creative includes edgy associations by default, using the same preview and commit keys.
 
