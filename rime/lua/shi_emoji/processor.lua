@@ -23,7 +23,7 @@ function M.func(key, env)
   if not preview.eligible(candidate, context) then return 2 end
   local suffix = preview.current_suffix(candidate.text, env)
   if not suffix then return 2 end
-  local emoji_only = env.zero_key and context:get_option("shi_emoji_emoji_only")
+  local emoji_only = env.zero_key and env.settings.emoji_only
   local only_emoji = (zero and emoji_only)
       or ((option_zero or option_return) and not emoji_only and env.zero_key)
   local output = only_emoji and suffix or candidate.text .. " " .. suffix

@@ -34,31 +34,29 @@ patch:
   "engine/processors/@before 0": lua_processor@*shi_emoji.processor
   "engine/filters/+":
     - lua_filter@*shi_emoji.filter
+  "shi_emoji/tier": general
+  "shi_emoji/zero_key": false
+  "shi_emoji/emoji_only": false
   "shi_emoji/skin": default
   "shi_emoji/gender": neutral
   "shi_emoji/adult": true
   "switches/+":
     - name: shi_emoji
       states: [诗Emoji关, 诗Emoji开]
-    - options: [shi_emoji_general, shi_emoji_strict, shi_emoji_divergent]
-      states: [诗Emoji一般, 诗Emoji严格, 诗Emoji发散]
 ```
 
 已有相同 patch 键时，合并列表项，不能重复写 YAML 键。若已有插件占用 `engine/processors/@before 0`，按原方案调整插入位置，保留两者；诗Emoji processor 放前面，filter 放末尾。自定义末尾过滤器可能影响候选结果，需要自行验证。
 
-肤色、性别、重口联想都在这份方案配置里修改，具体可选值见[偏好说明](docs/preferences.md)。改完需重新部署并重载输入法；选单提供总开关和联想档位，启用 `0` 键实验时可另加输出方式开关。
+肤色、性别、重口联想都在这份方案配置里修改，具体可选值见[偏好说明](docs/preferences.md)。改完需重新部署并重载输入法；选单只保留总开关。
 
 ## 3. 保存总开关状态
 
-在另一个文件 **`default.custom.yaml`** 的已有 `patch:` 下，合并 `shi_emoji.default.custom.yaml.example`，用来记住总开关与联想档位；暂时不加也能当次使用，但重启后可能回到默认设置。
+在另一个文件 **`default.custom.yaml`** 的已有 `patch:` 下，合并 `shi_emoji.default.custom.yaml.example`，用来记住总开关；暂时不加也能当次使用，但重启后可能回到默认设置。
 
 ```yaml
 patch:
   "switcher/save_options/+":
     - shi_emoji
-    - shi_emoji_general
-    - shi_emoji_strict
-    - shi_emoji_divergent
 ```
 
 不要给总开关增加 `reset`，否则可能覆盖已保存的选择。
@@ -67,15 +65,15 @@ patch:
 
 鼠须管菜单 →「重新部署」，完成后重载输入法。Ctrl + 反引号打开方案选单，选中「诗Emoji关」切到「诗Emoji开」。布尔开关显示的是当前状态；如果选项被折叠，先展开那一行。
 
-试输入“开发”：当前高亮候选旁会显示 `〔诗Emoji 🧑‍💻〕`，其他候选不显示本插件预览。空格提交普通中文；高亮想要的候选，在 macOS 按 Option/⌥ + 回车提交“原文 + Emoji”。例如输入 `xiaren`，移动到“虾仁”，看到 🦐 🍤 后再按 ⌥+回车，就会提交“虾仁 🦐 🍤”。其他前端通常对应 Alt+回车，但须以实际按键传递为准。女性 + 中肤色可让“开发”预览 👩🏽‍💻。Tab 保留原方案功能；提交、Esc 不关闭插件。
+试输入“开发”：当前高亮候选旁会显示 `〔诗Emoji 🧑‍💻〕`，其他候选不显示本插件预览。空格提交普通中文；高亮想要的候选，在 macOS 按 Option/⌥ + 回车提交“原文 + Emoji”。例如输入 `xiaren`，移动到“虾仁”，看到 🍤 后再按 ⌥+回车，就会提交“虾仁 🍤”。其他前端通常对应 Alt+回车，但须以实际按键传递为准。女性 + 中肤色可让“开发”预览 👩🏽‍💻。Tab 保留原方案功能；提交、Esc 不关闭插件。
 
 性别、肤色和重口联想详见 [偏好说明](docs/preferences.md)。重口联想仅在发散档启用，默认开启，使用与其他联想相同的显示和上屏方式。
 
-如果想用一个键上屏，可选[实验 `0` 键](docs/experimental-zero-key.md)：默认提交「原文 + Emoji」，可在输入法选单中切到「仅 Emoji」。它不新增候选行，但命中时会接管原方案的 `0` 键行为。另一种[实验候选槽](docs/experimental-candidate-slot.md)会改变候选页大小及数字选词行为。两者都不是通用默认值，先检查与当前方案的按键冲突，不要同时启用。
+如果想用一个键上屏，可选[实验 `0` 键](docs/experimental-zero-key.md)：默认提交「原文 + Emoji」，把 `shi_emoji/emoji_only` 改为 `true` 可切到「仅 Emoji」。它不新增候选行，但命中时会接管原方案的 `0` 键行为。另一种[实验候选槽](docs/experimental-candidate-slot.md)会改变候选页大小及数字选词行为。两者都不是通用默认值，先检查与当前方案的按键冲突，不要同时启用。
 
 ## 更新与卸载
 
-- **更新**：用新版包替换本插件的 Lua 文件，保留其他 Lua 文件与个人词库。对照两份配置例，仅补新增条目，不重复添加已有组件或开关；旧版肤色、性别和重口菜单项及其保存项应移除；重新部署、重载。
+- **更新**：用新版包替换本插件的 Lua 文件，保留其他 Lua 文件与个人词库。对照两份配置例，仅补新增条目，不重复添加已有组件或开关；删除旧版档位、输出方式等菜单项和保存项，只保留 `shi_emoji` 主开关；原来启用了 `zero_key` 的请保留 `true`；重新部署、重载。
 - **旧临时模式迁移**：移除旧 `shi_emoji/hotkey` 与 `reset`；不再使用 Ctrl+Shift+E。早期 `semantic_emoji` 组件需从配置中移除，不与现行组件同时启用。
 - **双账号**：可以共享静态文件和这三个配置值，但两个账号分别部署、分别保存总开关状态。共享目录权限由本机管理者设置，插件不会自动修改权限。
 - **卸载**：先移除 schema 中本插件的两个组件、选单项和 `shi_emoji/` 配置，以及 `default.custom.yaml` 中本插件的 `shi_emoji*` 保存项。保留其他项目；部署、重载后再移除 `lua/shi_emoji`。不要删除整个 Rime 目录或用户词库。
@@ -99,8 +97,8 @@ patch:
 
 Use a Rime frontend with librime-lua / Lua 5.4. macOS Squirrel + Wanxiang full pinyin is the primary tested setup.
 
-Copy the Lua files in `lua/shi_emoji` into your Rime user directory without replacing other plugins. Merge `shi_emoji_phrase.custom.yaml.example` into the current Chinese schema's custom file and `shi_emoji.default.custom.yaml.example` into `default.custom.yaml`. Preserve existing patches and avoid duplicate YAML keys. Skin, gender and edgy associations are static schema settings. The tiered schema patch adds a three-way association setting to the native Ctrl+grave menu, defaulting to general. Redeploy/reload, then enable **诗Emoji开**.
+Copy the Lua files in `lua/shi_emoji` into your Rime user directory without replacing other plugins. Merge `shi_emoji_phrase.custom.yaml.example` into the current Chinese schema's custom file and `shi_emoji.default.custom.yaml.example` into `default.custom.yaml`. Preserve existing patches and avoid duplicate YAML keys. Skin, gender and edgy associations are static schema settings. The menu only toggles the plugin. Set shi_emoji/tier to strict, general (default) or divergent. Redeploy/reload, then enable **诗Emoji开**.
 
-Candidate order stays unchanged. Only the highlighted Chinese candidate shows an emoji preview; press Option+Return to commit text plus the displayed emoji. Creative includes edgy associations by default, with the same commit keys. Tab keeps the host schema's behavior and Space still commits plain Chinese. Defaults: original skin, neutral gender, edgy associations enabled in Creative. The optional `0` key commits text plus emoji by default; its native menu item switches to emoji-only output. All files are in one ZIP. To upgrade, replace only this plugin's files and merge new settings. To uninstall, remove its two components, all plugin setting groups and all `shi_emoji*` save-options, redeploy, then remove only this plugin's folder. No user dictionary deletion is needed.
+Candidate order stays unchanged. Only the highlighted Chinese candidate shows an emoji preview; press Option+Return to commit text plus the displayed emoji. Creative includes edgy associations by default, with the same commit keys. Tab keeps the host schema's behavior and Space still commits plain Chinese. Defaults: original skin, neutral gender, edgy associations enabled in Creative. The optional `0` key commits text plus emoji by default; shi_emoji/emoji_only: true switches to emoji-only output. All files are in one ZIP. To upgrade, replace only this plugin's files and merge new settings. To uninstall, remove its two components, all plugin setting groups and all `shi_emoji*` save-options, redeploy, then remove only this plugin's folder. No user dictionary deletion is needed.
 
 When redistributing the runtime, retain `LICENSE`, `THIRD_PARTY_NOTICES.md` and `licenses/` alongside the plugin.

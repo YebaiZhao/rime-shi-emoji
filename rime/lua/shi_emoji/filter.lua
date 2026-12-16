@@ -8,7 +8,7 @@ local adult_index
 local tier_index
 
 function M.current_suffix(text, env)
-  return M.suffix(text, env.settings, settings.tier(env.engine.context))
+  return M.suffix(text, env.settings, env.settings.tier)
 end
 
 function M.init(env)

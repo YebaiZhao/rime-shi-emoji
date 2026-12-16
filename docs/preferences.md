@@ -1,6 +1,6 @@
 # 表情偏好与重口联想配置
 
-肤色、性别与重口联想在当前中文方案的 `.custom.yaml` 中设置，不占用 Rime 原生菜单；默认菜单保留诗Emoji总开关和联想档位，启用 `0` 键实验时可加一个输出方式开关。两账号可共用静态配置，但各账号仍须分别重新部署／重启输入法，菜单选择也分别保存。
+菜单只保留诗Emoji总开关。其他偏好在中文方案的 `.custom.yaml` 中设置，修改后重新部署并重载。
 
 下文的 74 项是该功能完成时的历史检查数；当前版本检查见 [发布工程](release-engineering.md)。
 
@@ -9,6 +9,9 @@
 在当前中文方案的 `.custom.yaml` 的 `patch:` 下修改以下值；例如万象是 `wanxiang.custom.yaml`。不要改自动生成的 `build/` 文件。
 
 ```yaml
+  "shi_emoji/tier": general       # strict 严格 / general 一般 / divergent 发散
+  "shi_emoji/zero_key": false     # true 启用主键区 0 和 Alt+0
+  "shi_emoji/emoji_only": false   # true 让 0 只上屏 Emoji，Alt+0 带原文
   "shi_emoji/skin": default
   "shi_emoji/gender": neutral
   "shi_emoji/adult": true
@@ -18,7 +21,7 @@
 - 性别：中性（默认）、女性、男性。
 - 重口联想：仅在发散档开启（默认），也可关闭。统一安装包内已包含相关文件，无需另装。
 
-对应值分别为 `default | light | medium_light | medium | medium_dark | dark`、`neutral | female | male`、`false | true`。改完重新部署并重载；无需改动主开关。默认情况下 `default.custom.yaml` 只需保存 `shi_emoji` 总开关；若启用 [0 键实验](experimental-zero-key.md)，还要保存 `shi_emoji_emoji_only`。两个账号的菜单选择分别记忆。旧版 `shi_emoji_skin_*`、`shi_emoji_gender_*`、`shi_emoji_adult` 菜单及保存项应从自定义补丁移除。
+对应值分别为 `default | light | medium_light | medium | medium_dark | dark`、`neutral | female | male`、`false | true`。改完重新部署并重载；无需改动主开关。默认情况下 `default.custom.yaml` 只需保存 `shi_emoji` 总开关。升级时移除旧的 `shi_emoji_general`、`shi_emoji_strict`、`shi_emoji_divergent`、`shi_emoji_emoji_only` 菜单和保存项。
 
 ## 变体规则
 

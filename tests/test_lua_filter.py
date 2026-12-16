@@ -16,6 +16,13 @@ class LuaFilterTests(unittest.TestCase):
         self.execute("""
           local preferences={skin='default',gender='neutral'}
           assert(filter.suffix('海狮',preferences)=='🦭')
+          for term,expected in pairs({['虾仁']='🍤',['蝦仁']='🍤',['虾']='🦐',
+              ['八分音符']='🎵',['音符']='🎵',['收到']='👌',['考虑']='🤔',
+              ['吓人']='🧟',['加油']='💪',['去海边吃虾仁']='🏖️ 🍤'}) do
+            local actual=filter.suffix(term,preferences,2)
+            assert(actual==expected,term..':'..tostring(actual))
+          end
+          assert(filter.suffix('牛逼',preferences,3)=='🐂🍺')
           assert(filter.suffix('冰',preferences,1)=='🧊')
           assert(filter.suffix('海狮',preferences,1)==nil)
           assert(filter.suffix('海狮',preferences,2)=='🦭')
@@ -64,10 +71,10 @@ class LuaFilterTests(unittest.TestCase):
           end
           run({Candidate('sentence',0,6,'虾仁','')})
           for _,only in ipairs({false,true}) do
-            options.shi_emoji_emoji_only=only
-            check(key(0x30), only and '🦐 🍤' or '虾仁 🦐 🍤')
-            check(key(0x30,{alt=true}), only and '虾仁 🦐 🍤' or '🦐 🍤')
-            check(key(0xff0d,{alt=true}), only and '虾仁 🦐 🍤' or '🦐 🍤')
+            env.settings.emoji_only=only
+            check(key(0x30), only and '🍤' or '虾仁 🍤')
+            check(key(0x30,{alt=true}), only and '虾仁 🍤' or '🍤')
+            check(key(0xff0d,{alt=true}), only and '虾仁 🍤' or '🍤')
           end
           check(key(0x30,{shift=true}),nil)
           check(key(0x29,{shift=true}),nil)
@@ -84,13 +91,13 @@ class LuaFilterTests(unittest.TestCase):
           run({Candidate('sentence',0,6,'丙丁','')})
           check(key(0x30,{alt=true}),nil)
           env.settings.adult=true
-          options.shi_emoji_divergent=true
+          env.settings.tier=3
           output={};run({Candidate('sentence',0,6,'黄色段子','')})
           assert(output[1].comment:find('🔞🗣️',1,true))
           assert(not output[1].comment:find('重口',1,true))
           check(key(0x30),'🔞🗣️')
           check(key(0x30,{alt=true}),'黄色段子 🔞🗣️')
-          options.shi_emoji_emoji_only=false
+          env.settings.emoji_only=false
           check(key(0x30),'黄色段子 🔞🗣️')
           check(key(0x30,{alt=true}),'🔞🗣️')
           check(key(0xff0d,{alt=true,ctrl=true}),nil)
@@ -191,10 +198,10 @@ class LuaFilterTests(unittest.TestCase):
         """, settings={"gender": "male"})
 
     def test_literal_cow_and_scoped_expression_outputs(self):
-        for text, suffix in [('牛','🐄 🐂'),('老牛','🐄 🐂'),('黄牛','🐂 🐄'),
-                             ('奶牛','🐄 🐮'),('牛逼','🤯 👏'),('虾仁','🦐 🍤'),
-                             ('虾','🦐'),('苹果','🍎 🍏'),('蛋糕','🍰 🎂'),
-                             ('乌龟','🐢'),('橙子','🍊'),('月亮','🌙 🌕')]:
+        for text, suffix in [('牛','🐄'),('老牛','🐄'),('黄牛','🐂'),
+                             ('奶牛','🐄'),('牛逼','🤯'),('虾仁','🍤'),
+                             ('虾','🦐'),('苹果','🍎'),('蛋糕','🍰'),
+                             ('乌龟','🐢'),('橙子','🍊'),('月亮','🌙')]:
             with self.subTest(text=text):
                 self.execute("run({Candidate('sentence',0,6," + json.dumps(text, ensure_ascii=False)
                              + ",'')}); assert(#output==1 and output[1].text=="
@@ -316,20 +323,18 @@ class LuaFilterTests(unittest.TestCase):
           run({a,b,c})
           assert(#output==3 and output[1].text=='吓人' and output[2].text=='虾仁')
           assert(output[1].comment:find('释义',1,true)==1)
-          assert(output[1].comment:find('🧟 👹',1,true))
+          assert(output[1].comment:find('🧟',1,true))
           assert(output[2].comment=='')
           select(2)
           assert(output[1].comment=='释义')
-          assert(output[2].comment:find('🦐 🍤',1,true))
+          assert(output[2].comment:find('🍤',1,true))
           select(3)
           assert(output[2].comment=='' and output[3].comment=='')
         """)
 
     def test_strict_candidate_preview_ignores_loose_short_matches(self):
         self.execute("""
-          context.get_option=function(_,name)
-            return name=='shi_emoji' or name=='shi_emoji_strict'
-          end
+          env.settings.tier=1
           for _,word in ipairs({'病','好','好人','你'}) do
             output={};run({Candidate('sentence',0,6,word,'')})
             assert(output[1].comment=='',word)
@@ -342,9 +347,9 @@ class LuaFilterTests(unittest.TestCase):
         self.execute("""
           run({Candidate('sentence',0,6,'吓人',''),Candidate('sentence',0,6,'虾仁','')})
           assert(#output==3 and output[3].type=='shi_emoji')
-          assert(output[3].text=='🧟 👹',output[3].text)
+          assert(output[3].text=='🧟',output[3].text)
           select(2)
-          assert(output[3].text=='🦐 🍤',output[3].text)
+          assert(output[3].text=='🍤',output[3].text)
           local rows={}
           for i=1,5 do rows[i]=Candidate('sentence',0,6,'甲乙','') end
           rows[6]=Candidate('sentence',0,6,'虾仁','')
@@ -352,7 +357,7 @@ class LuaFilterTests(unittest.TestCase):
           output={};run(rows)
           assert(#output==9 and output[7].type=='shi_emoji' and output[8]==rows[7])
           select(6)
-          assert(output[7].text=='🦐 🍤',output[7].text)
+          assert(output[7].text=='🍤',output[7].text)
           select(8)
           assert(output[9].type=='shi_emoji' and output[9].text=='🏖️')
         """, slot=True)
@@ -373,9 +378,7 @@ class LuaFilterTests(unittest.TestCase):
 
     def test_divergent_keeps_curated_combo(self):
         self.execute("""
-          context.get_option=function(_,name)
-            return name=='shi_emoji' or name=='shi_emoji_divergent'
-          end
+          env.settings.tier=3
           run({Candidate('sentence',0,6,'牛马','')})
           assert(#output==1 and output[1].comment:find('🐂🐎',1,true))
         """)
@@ -383,8 +386,8 @@ class LuaFilterTests(unittest.TestCase):
     def test_curated_meaning_and_country_priority(self):
         self.execute("""
           local cases={
-            {'厉害','厉害 👏 👍'},
-            {'中国','中国 🇨🇳 🐉'}, {'见一面','见一面 🤝'},
+            {'厉害','厉害 👏'},
+            {'中国','中国 🇨🇳'}, {'见一面','见一面 🤝'},
             {'房地产开发',false}, {'开发房地产',false}, {'发展中国家',false},
           }
           for _,case in ipairs(cases) do

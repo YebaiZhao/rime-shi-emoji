@@ -26,7 +26,7 @@ class RimeIntegrationTests(unittest.TestCase):
         self.assertTrue(result["mode"])
         rows = result["candidates"]
         self.assertEqual([r["text"] for r in rows], [r["text"] for r in baseline])
-        self.assertIn("🏖️ 🎮", rows[0]["comment"])
+        self.assertIn("🏖️", rows[0]["comment"])
 
     def test_space_keeps_original_and_stays_enabled(self):
         result = self.probe("wanshua{space}")
@@ -56,12 +56,12 @@ class RimeIntegrationTests(unittest.TestCase):
 
     def test_option_return_commits_preview(self):
         result = self.probe("wanshua{Alt+Return}")
-        self.assertEqual(result["commit"], "玩耍 🏖️ 🎮")
+        self.assertEqual(result["commit"], "玩耍 🏖️")
         self.assertTrue(result["mode"])
 
     def test_continuous_input_stays_enabled(self):
         result = self.probe("wanshua{Alt+Return}haibian")
-        self.assertEqual(result["commit"], "玩耍 🏖️ 🎮")
+        self.assertEqual(result["commit"], "玩耍 🏖️")
         self.assertEqual(result["candidates"][0]["text"], "海边")
         self.assertIn("🏖️", result["candidates"][0]["comment"])
         self.assertTrue(result["mode"])
@@ -69,14 +69,14 @@ class RimeIntegrationTests(unittest.TestCase):
     def test_selected_homophone_uses_its_own_preview(self):
         rows = self.probe("xiaren")["candidates"]
         self.assertEqual(rows[0]["text"], "吓人")
-        self.assertIn("🧟 👹", rows[0]["comment"])
+        self.assertIn("🧟", rows[0]["comment"])
         self.assertEqual(rows[2]["text"], "虾仁")
         self.assertEqual(rows[2]["comment"], "")
         selected = self.probe("xiaren{Down}{Down}")["candidates"]
         self.assertEqual(selected[0]["comment"], "")
-        self.assertIn("🦐 🍤", selected[2]["comment"])
+        self.assertIn("🍤", selected[2]["comment"])
         result = self.probe("xiaren{Down}{Down}{Alt+Return}")
-        self.assertEqual(result["commit"], "虾仁 🦐 🍤")
+        self.assertEqual(result["commit"], "虾仁 🍤")
         self.assertEqual(self.probe("xiaren3")["commit"], "虾仁")
         self.assertTrue(result["mode"])
 
@@ -95,11 +95,11 @@ class RimeIntegrationTests(unittest.TestCase):
 
             rows = probe("xiaren")["candidates"]
             self.assertEqual([row["text"] for row in rows[:3]], ["吓人", "下人", "虾仁"])
-            self.assertEqual(rows[6]["text"], "🧟 👹")
+            self.assertEqual(rows[6]["text"], "🧟")
             selected = probe("xiaren{Down}{Down}")
             self.assertEqual(selected["highlighted"], 2)
-            self.assertEqual(selected["candidates"][6]["text"], "🦐 🍤")
-            self.assertEqual(probe("xiaren{Down}{Down}7")["commit"], "🦐 🍤")
+            self.assertEqual(selected["candidates"][6]["text"], "🍤")
+            self.assertEqual(probe("xiaren{Down}{Down}7")["commit"], "🍤")
             self.assertEqual(probe("xiaren{space}")["commit"], "吓人")
             self.assertFalse(any("诗Emoji" in row["comment"] for row in probe("en")["candidates"]))
 
@@ -118,12 +118,12 @@ class RimeIntegrationTests(unittest.TestCase):
 
             rows = probe("xiaren")["candidates"]
             self.assertEqual(len(rows), 6)
-            self.assertIn("0→🧟 👹", rows[0]["comment"])
+            self.assertIn("0→🧟", rows[0]["comment"])
             selected = probe("xiaren{Down}{Down}")
-            self.assertIn("0→🦐 🍤", selected["candidates"][2]["comment"])
-            self.assertEqual(probe("xiaren{Down}{Down}0")["commit"], "虾仁 🦐 🍤")
-            self.assertEqual(probe("xiaren{Down}{Down}{Alt+0}")["commit"], "🦐 🍤")
-            self.assertEqual(probe("xiaren{Down}{Down}{Alt+Return}")["commit"], "🦐 🍤")
+            self.assertIn("0→🍤", selected["candidates"][2]["comment"])
+            self.assertEqual(probe("xiaren{Down}{Down}0")["commit"], "虾仁 🍤")
+            self.assertEqual(probe("xiaren{Down}{Down}{Alt+0}")["commit"], "🍤")
+            self.assertEqual(probe("xiaren{Down}{Down}{Alt+Return}")["commit"], "🍤")
             self.assertEqual(probe("xiaren{space}")["commit"], "吓人")
             self.assertIn("0→👍", probe("hao")["candidates"][0]["comment"])
             self.assertIn("0→🦸", probe("haoren")["candidates"][0]["comment"])
@@ -141,34 +141,26 @@ class RimeIntegrationTests(unittest.TestCase):
             self.assertEqual(probe("xiaren0", state="off")["commit"], "")
             self.assertFalse(any("诗Emoji" in row["comment"] for row in probe("en")["candidates"]))
 
-    def test_zero_key_menu_switches_output_and_remembers_choice(self):
+    def test_static_emoji_only_swaps_zero_keys(self):
         with tempfile.TemporaryDirectory(prefix="shi-emoji-zero-menu-") as directory:
             profile = Path(directory) / "profile"
             subprocess.run([sys.executable, "scripts/prepare_wanxiang_probe.py", "--source",
                             os.environ["RIME_PROBE_USER"], "--output", str(profile),
-                            "--zero-key"],
+                            "--zero-key", "--emoji-only"],
                            check=True, capture_output=True, text=True)
 
-            def probe(keys, select=None):
+            def probe(keys):
                 command = [sys.executable, "scripts/rime_probe.py", "--user", str(profile),
                            "--keys", keys, "--option-state", "on"]
-                if select:
-                    command += ["--menu-select", select]
                 result = subprocess.run(command,
                                         check=True, capture_output=True, text=True)
                 return json.loads(result.stdout)
 
-            self.assertFalse(probe("xiaren")["emoji_only"])
-            self.assertEqual(probe("xiaren{Down}{Down}0", "原文＋Emoji")["commit"], "🦐 🍤")
             selected = probe("xiaren{Down}{Down}")
-            self.assertTrue(selected["emoji_only"])
-            self.assertIn("0→🦐 🍤", selected["candidates"][2]["comment"])
-            self.assertEqual(probe("xiaren{Down}{Down}0")["commit"], "🦐 🍤")
-            self.assertEqual(probe("xiaren{Down}{Down}{Alt+0}")["commit"], "虾仁 🦐 🍤")
-            self.assertEqual(probe("xiaren{Down}{Down}{Alt+Return}")["commit"], "虾仁 🦐 🍤")
-            self.assertEqual(probe("xiaren{Down}{Down}0", "仅Emoji")["commit"], "虾仁 🦐 🍤")
-            self.assertFalse(probe("xiaren")["emoji_only"])
-            self.assertEqual(probe("xiaren{Down}{Down}{Alt+0}")["commit"], "🦐 🍤")
+            self.assertIn("0→🍤", selected["candidates"][2]["comment"])
+            self.assertEqual(probe("xiaren{Down}{Down}0")["commit"], "🍤")
+            self.assertEqual(probe("xiaren{Down}{Down}{Alt+0}")["commit"], "虾仁 🍤")
+            self.assertEqual(probe("xiaren{Down}{Down}{Alt+Return}")["commit"], "虾仁 🍤")
             self.assertEqual(probe("xiaren{space}")["commit"], "吓人")
             self.assertEqual(probe("en0")["preedit"], "en⁴")
 
@@ -198,12 +190,12 @@ class RimeIntegrationTests(unittest.TestCase):
 
     def test_contrast_does_not_negate_later_intent(self):
         result = self.probe("wobuxiangquhaibiandanshixiangwanyouxi")
-        self.assertIn("🙅 🏖️ 🎮", result["candidates"][0]["comment"])
+        self.assertIn("🙅 🏖️", result["candidates"][0]["comment"])
 
     def test_negated_sentence_keeps_authorized_word_clues(self):
         result = self.probe("wobukaixin")
         self.assertEqual(result["candidates"][0]["text"], "我不开心")
-        self.assertIn("😄 🥳", result["candidates"][0]["comment"])
+        self.assertIn("😄", result["candidates"][0]["comment"])
 
     def test_disabled_preserves_chinese(self):
         result = self.probe("wanshua", state="off")
@@ -213,8 +205,8 @@ class RimeIntegrationTests(unittest.TestCase):
 
     def test_general_candidate_excludes_divergent_wordplay(self):
         result = self.probe("niubi")
-        self.assertIn("🤯 👏", result["candidates"][0]["comment"])
-        self.assertEqual(self.probe("niubi{Alt+Return}")["commit"], "牛逼 🤯 👏")
+        self.assertIn("🤯", result["candidates"][0]["comment"])
+        self.assertEqual(self.probe("niubi{Alt+Return}")["commit"], "牛逼 🤯")
 
     def test_daily_work_relation_stays_at_exact_candidate(self):
         self.assertEqual(self.probe("jiaban{Alt+Return}")["commit"], "加班 🫠")
@@ -262,7 +254,7 @@ class RimeIntegrationTests(unittest.TestCase):
                     self.assertTrue(commit.startswith(text + " "), commit)
 
     def test_electric_vehicle_is_not_train(self):
-        self.assertEqual(self.probe("diandongche{Alt+Return}")["commit"], "电动车 🛵 🔋")
+        self.assertEqual(self.probe("diandongche{Alt+Return}")["commit"], "电动车 🛵")
 
     def test_invoice_does_not_match_development(self):
         rows = self.probe("kaifapiao")["candidates"]
@@ -285,7 +277,7 @@ class RimeIntegrationTests(unittest.TestCase):
         self.assertTrue(enabled["mode"])
         restored = self.probe("wanshua", state="saved")
         self.assertTrue(restored["mode"])
-        self.assertIn("🏖️ 🎮", restored["candidates"][0]["comment"])
+        self.assertIn("🏖️", restored["candidates"][0]["comment"])
         disabled = self.probe("wanshua", state="on", menu=True)
         self.assertFalse(disabled["mode"])
         restored = self.probe("wanshua", state="saved")

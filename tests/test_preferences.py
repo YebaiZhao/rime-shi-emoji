@@ -134,7 +134,7 @@ class PreferenceLuaTests(unittest.TestCase):
           assert(#output==1 and not package.loaded['shi_emoji.adult'])
         """)
         lua_tests.LuaFilterTests().execute("""
-          context.get_option=function(_,name) return name=='shi_emoji' or name=='shi_emoji_divergent' end
+          env.settings.tier=3
           run({Candidate('sentence',0,6,'涩涩','')})
           assert(#output==1 and output[1].comment:find('〔诗Emoji 🍆🍑',1,true))
           assert(filter.suffix('涩涩',CONFIG,1)==nil)

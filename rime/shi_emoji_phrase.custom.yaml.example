@@ -5,6 +5,11 @@ patch:
   "engine/filters/+":
     - lua_filter@*shi_emoji.filter
   # Infrequent preferences: edit these values, then redeploy and reload Rime.
+  # General by default. Choose strict | general | divergent.
+  "shi_emoji/tier": general
+  # Enable 0 for text + Emoji, Alt+0 for Emoji only. Set emoji_only to swap.
+  "shi_emoji/zero_key": false
+  "shi_emoji/emoji_only": false
   # skin: default | light | medium_light | medium | medium_dark | dark
   "shi_emoji/skin": default
   # gender: neutral | female | male; explicit gender words still take precedence.
@@ -14,5 +19,3 @@ patch:
   "switches/+":
     - name: shi_emoji
       states: [诗Emoji关, 诗Emoji开]
-    - options: [shi_emoji_general, shi_emoji_strict, shi_emoji_divergent]
-      states: [诗Emoji一般, 诗Emoji严格, 诗Emoji发散]

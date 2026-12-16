@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import yaml
 
 from pypinyin import lazy_pinyin
 from rime_probe import Api, Commit, Context, Traits, sized
@@ -31,6 +32,9 @@ def main():
     args = parser.parse_args()
     if not (args.profile / '.shi-emoji-probe').is_file() or args.pages < 1:
         parser.error('Requires a marked disposable profile and positive page limit')
+    config = yaml.safe_load((args.profile / 'build/wanxiang.schema.yaml').read_text())['shi_emoji']
+    if config.get('tier', 'general') != args.tier or config.get('emoji_only'):
+        parser.error('Prepare the profile with the requested --tier and default text output')
     framework = Path('/Library/Input Methods/Squirrel.app/Contents/Frameworks')
     lib = C.CDLL(str(framework/'librime.1.dylib'), mode=C.RTLD_GLOBAL)
     plugin = C.CDLL(str(framework/'rime-plugins/librime-lua.dylib'), mode=C.RTLD_GLOBAL)
@@ -83,9 +87,7 @@ def main():
     results = []
     try:
         assert fn('select_schema', C.c_int, C.c_size_t, C.c_char_p)(session, b'wanxiang')
-        for name, value in {'ascii_mode':False, 'shi_emoji':True, 'shi_emoji_general':args.tier == 'general',
-                            'shi_emoji_strict':args.tier == 'strict', 'shi_emoji_divergent':False,
-                            'shi_emoji_emoji_only':False}.items():
+        for name, value in {'ascii_mode':False, 'shi_emoji':True}.items():
             option(session, name.encode(), value)
         for index, row in enumerate(rows, 1):
             clear(session)

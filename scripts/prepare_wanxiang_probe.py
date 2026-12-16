@@ -15,6 +15,8 @@ def main():
     p.add_argument("--runtime", type=Path, help="Extracted runtime lua/shi_emoji directory; defaults to source checkout")
     p.add_argument("--candidate-slot", action="store_true", help="Enable experimental dynamic candidate slot")
     p.add_argument("--zero-key", action="store_true", help="Use 0 for highlighted text plus Emoji and restore six-candidate pages")
+    p.add_argument("--tier", choices=("strict", "general", "divergent"))
+    p.add_argument("--emoji-only", action="store_true")
     p.add_argument("--skin", choices=("default", "light", "medium_light", "medium", "medium_dark", "dark"))
     p.add_argument("--gender", choices=("neutral", "female", "male"))
     p.add_argument("--no-adult", action="store_true", help="Disable the default-on 重口联想 preference")
@@ -58,6 +60,8 @@ def main():
     schema["switches"].extend(patch['switches/+'])
     schema["shi_emoji"] = {key.removeprefix('shi_emoji/'): value for key, value in patch.items()
                            if key.startswith('shi_emoji/')}
+    if args.tier: schema["shi_emoji"]["tier"] = args.tier
+    if args.emoji_only: schema["shi_emoji"]["emoji_only"] = True
     if args.skin: schema["shi_emoji"]["skin"] = args.skin
     if args.gender: schema["shi_emoji"]["gender"] = args.gender
     if args.no_adult: schema["shi_emoji"]["adult"] = False
@@ -67,10 +71,6 @@ def main():
     if args.zero_key:
         schema["menu"]["page_size"] = 6
         schema["shi_emoji"]["zero_key"] = True
-        schema["switches"].append({"name": "shi_emoji_emoji_only",
-                                   "states": ["原文＋Emoji", "仅Emoji"]})
-        if "shi_emoji_emoji_only" not in saved:
-            saved.append("shi_emoji_emoji_only")
     (build / "default.yaml").write_text(yaml.safe_dump(default, allow_unicode=True))
     schema["translator"]["enable_user_dict"] = False
     (build / (args.schema + ".schema.yaml")).write_text(yaml.safe_dump(schema, allow_unicode=True))
